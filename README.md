@@ -1,32 +1,31 @@
+# Queries e Perguntas de Análise
 
+## Usuários
 
-Usuários
+- Quantos usuários estão cadastrados no sistema?
+- Qual o peso médio dos usuários?
+- Qual usuário possui a maior meta diária?
+- Qual usuário possui a menor meta diária?
 
-    Quantos usuários estão cadastrados no sistema?
+```sql
+SELECT 
+    COUNT(*) AS qtd_usuarios, 
+    AVG(peso) AS avg_peso, 
+    MAX(meta_diaria_ml) AS maior_meta, 
+    MIN(meta_diaria_ml) AS menor_meta 
+FROM usuarios; 
+```
 
-    Qual o peso médio dos usuários?
+## Consumo de água
 
-    Qual usuário possui a maior meta diária?
+- Qual o total de água ingerido por cada usuário?
+- Qual o total de água ingerido em um dia específico?
+- Qual o usuário que mais bebeu água no período?
+- Qual o usuário que menos bebeu água no período?
+- Qual o consumo médio diário por usuário?
+- Qual o consumo médio por ingestão (copo)?
 
-    Qual usuário possui a menor meta diária?
-
-select count(*) as qtd_usuarios, avg(peso) as avg_peso, max(meta_diaria_ml) as maior_meta, min(meta_diaria_ml) as menor_meta from usuarios; 
-
-
-
-Consumo de água
-
-    Qual o total de água ingerido por cada usuário?
-
-    Qual o total de água ingerido em um dia específico?
-
-    Qual o usuário que mais bebeu água no período?
-
-    Qual o usuário que menos bebeu água no período?
-
-    Qual o consumo médio diário por usuário?
-
-    Qual o consumo médio por ingestão (copo)?
+```sql
 SELECT
     u.nome,
     COUNT(i.id) AS total_ingestoes,
@@ -36,15 +35,13 @@ SELECT
 FROM usuarios u
 JOIN ingestao_agua i ON i.usuario_id = u.id
 GROUP BY u.id, u.nome;
+```
 
+## Análise por dia
 
+- Quanto cada usuário bebeu por dia?
 
-
-
-Análise por dia
-
-    Quanto cada usuário bebeu por dia?
-
+```sql
 SELECT 
   data,
   usuario_id,
@@ -52,13 +49,13 @@ SELECT
 FROM resumo_diario_agua
 GROUP BY usuario_id, DATE(data)
 ORDER BY data;
+```
 
-    Qual foi o dia com maior consumo total de água?
+- Qual foi o dia com maior consumo total de água?
+- Qual foi o dia com menor consumo total?
+- Quantos registros de ingestão existem por dia?
 
-    Qual foi o dia com menor consumo total?
-
-    Quantos registros de ingestão existem por dia?
-
+```sql
 WITH consumo_por_dia AS (
   SELECT
     DATE(data) AS data,
@@ -87,18 +84,16 @@ SELECT
 
 FROM consumo_por_dia
 ORDER BY data;
+```
 
+## Metas
 
-Metas
+- Qual usuário atingiu a meta diária em cada dia?
+- Quantos dias cada usuário bateu a meta?
+- Qual a porcentagem da meta atingida por dia por usuário?
+- Qual usuário tem melhor desempenho (mais dias com meta atingida)?
 
-    Qual usuário atingiu a meta diária em cada dia?
-
-    Quantos dias cada usuário bateu a meta?
-
-    Qual a porcentagem da meta atingida por dia por usuário?
-
-    Qual usuário tem melhor desempenho (mais dias com meta atingida)?
-
+```sql
 WITH consumo_por_dia AS (
     SELECT
         i.usuario_id,
@@ -158,14 +153,14 @@ SELECT
 
 FROM resultado
 ORDER BY data, nome;
+```
 
+## Inteligência / Produto
 
-Inteligência / Produto
+- Em quais horários ocorre maior consumo de água?
+- Qual o intervalo médio entre ingestões por usuário?
 
-    Em quais horários ocorre maior consumo de água?
-
-    Qual o intervalo médio entre ingestões por usuário?
-
+```sql
 WITH ingestoes AS (
     SELECT
         u.id,
@@ -227,4 +222,4 @@ SELECT
 FROM base b1
 GROUP BY id, nome
 ORDER BY nome;
-
+```
